@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{{url_for('static',filename='donor.css')}}">
+  <title>FSU Blood Donor Registration</title>
+  </head>
+<body>
+
+<div class="page">
+
+  <!-- Logo -->
+  <div class="brand">
+    <img height=100px src="{{url_for('static',filename ='circfsulogo.png')}}">
+    <div class="brand-name">Pulchowk Campus</div>
+  </div>
+
+  <!-- Header -->
+  <div class="header-card">
+    <h1>FSU Blood Donor Registration Program</h1>
+    <p>Sign up to join FSU's donor network. We'll reach out when your blood type is needed for an upcoming drive or urgent request in the community.</p>
+    <div class="required-note"><span class="star">*</span> Indicates a required question</div>
+  </div>
+
+  <!-- Form -->
+  <form id="donorForm" action="{{ url_for('handle_login') }}" method="POST" novalidate>
+
+    <div class="field">
+      <label for="name">Full name<span class="star">*</span></label>
+      <input type="text" id="name" name="name" placeholder="Your answer" required />
+    </div>
+
+    <div class="field">
+      <label for="bloodGroup">Blood group<span class="star">*</span></label>
+      <select id="bloodGroup" name="bloodtype" required>
+        <option value="" disabled selected>Choose your blood group</option>
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="B-">B-</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB-</option>
+      </select>
+      <div class="chips" id="chips">
+        <span class="chip" data-type="A+">A+</span>
+        <span class="chip" data-type="A-">A-</span>
+        <span class="chip" data-type="B+">B+</span>
+        <span class="chip" data-type="B-">B-</span>
+        <span class="chip" data-type="O+">O+</span>
+        <span class="chip" data-type="O-">O-</span>
+        <span class="chip" data-type="AB+">AB+</span>
+        <span class="chip" data-type="AB-">AB-</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="residence">Current residence<span class="star">*</span></label>
+      <input type="text" id="residence" name="address"/>
+    </div>
+
+
+    <div class="field">
+      <label for="phone">Phone number<span class="star">*</span></label>
+      <input type="tel" id="phone" name="contactnumber" placeholder="(+977) 9822222222" pattern="^[0-9()+\-\s]{7,}$" required />
+    </div>
+
+    <div class="submit-row">
+      <button type="submit">Submit</button>
+      <span class="status" id="inlineStatus"></span>
+    </div>
+
+    <div class="status-banner" id="banner"></div>
+
+  </form>
+  <button onclick="window.location.href='../requestblood'">Request blood</button>
+  <footer>FSU Blood Donor Registration Program &middot; Your information is only used to contact you about donation opportunities.</footer>
+
+</div>
+
+<script>
+  const form = document.getElementById('donorForm');
+  const bloodGroupSelect = document.getElementById('bloodGroup');
+  const chips = document.querySelectorAll('.chip');
+  const inlineStatus = document.getElementById('inlineStatus');
+  const banner = document.getElementById('banner');
+
+  // Clicking a chip sets the select value and highlights it
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      bloodGroupSelect.value = chip.dataset.type;
+      updateChips();
+    });
+  });
+
+  bloodGroupSelect.addEventListener('change', updateChips);
+
+  function updateChips(){
+    chips.forEach(chip => {
+      chip.classList.toggle('active', chip.dataset.type === bloodGroupSelect.value);
+    });
+  }
+
+  form.addEventListener('submit', function(e){
+
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      // Simulate a successful submission.
+      // Replace this block with a real fetch() call to your backend/API when ready.
+      form.reportValidity();
+      showStatus(false, "Something's missing — please fill out all required fields before submitting.");
+    
+    }
+  });
+
+  function showStatus(success, message){
+    inlineStatus.textContent = success ? "✓ Submitted" : "✗ Not submitted";
+    inlineStatus.className = "status show " + (success ? "success" : "error");
+
+    banner.textContent = message;
+    banner.className = "status-banner show " + (success ? "success" : "error");
+  }
+
+</script>
+
+</body>
+</html>

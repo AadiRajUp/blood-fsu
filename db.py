@@ -42,10 +42,10 @@ def createdb():
 def insertRequest(data):
     conn = getdb()
     query = """
-         INSERT INTO donors('id','name','message','contactnumber','address','urgency','email','bloodgroup','iscompleted')
-         VALUES(NULL,?,?,?,?,?,?,?)
+         INSERT INTO requests('id','name','message','contactnumber','address','urgency','email','bloodgroup','iscompleted')
+         VALUES(NULL,?,?,?,?,?,?,?,?)
     """
-    conn.execute(query,(data["name"],data['message'],data["contactnumber"],data["address"],data["urgency"],data["email"],data["bloodgroup"],"No"))
+    conn.execute(query,(data["name"],data['message'],data["contactnumber"],data["address"],data["is_urgent"],data["email"],data["bloodgroup"],"No"))
     conn.commit()
     conn.close()
 def fetchall():
