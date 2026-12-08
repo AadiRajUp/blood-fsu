@@ -15,10 +15,16 @@ def createdb():
         name TEXT NOT NULL,
         email TEXT NOT NULL,
         bloodtype TEXT NOT NULL,
-        contactnumber TEXT
+        contactnumber TEXT,
+        residence TEXT
     );
     """
     conn.execute(query)
+    donor_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(donors)").fetchall()
+    }
+    if "residence" not in donor_columns:
+        conn.execute("ALTER TABLE donors ADD COLUMN residence TEXT")
     conn.commit()
 
     query = """
@@ -31,10 +37,19 @@ def createdb():
         urgency TEXT NOT NULL,
         email TEXT NOT NULL,
         bloodgroup TEXT NOT NULL,
-        iscompleted TEXT NOT NULL
+        iscompleted TEXT NOT NULL,
+        requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     """
     conn.execute(query)
+    request_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(requests)").fetchall()
+    }
+    if "requested_at" not in request_columns:
+        conn.execute("ALTER TABLE requests ADD COLUMN requested_at TEXT")
+    conn.execute(
+        "UPDATE requests SET requested_at = CURRENT_TIMESTAMP WHERE requested_at IS NULL"
+    )
     conn.commit()
     conn.close()
 
@@ -42,16 +57,31 @@ def createdb():
 def insertRequest(data):
     conn = getdb()
     query = """
-         INSERT INTO requests('id','name','message','contactnumber','address','urgency','email','bloodgroup','iscompleted')
-         VALUES(NULL,?,?,?,?,?,?,?,?)
+         INSERT INTO requests(
+             name, message, contactnumber, address, urgency, email, bloodgroup,
+             iscompleted, requested_at
+         )
+         VALUES(?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
     """
-    conn.execute(query,(data["name"],data['message'],data["contactnumber"],data["address"],data["is_urgent"],data["email"],data["bloodgroup"],"No"))
+    conn.execute(
+        query,
+        (
+            data["name"],
+            data["message"],
+            data["contactnumber"],
+            data["address"],
+            data["is_urgent"],
+            data["email"],
+            data["bloodgroup"],
+            "No",
+        ),
+    )
     conn.commit()
     conn.close()
 def fetchall():
     conn = getdb()
     query = "SELECT * from donors"
-def getBloodEmail(bloodType): # Potential Bug: Blood type + and - may be interpreted as a wildcard
+def getBloodEmail(bloodType):
     conn = getdb()
     query = """
         SELECT email FROM donors
@@ -65,9 +95,19 @@ def getBloodEmail(bloodType): # Potential Bug: Blood type + and - may be interpr
 def insertDonor(data):
     conn = getdb()
     query = """
-        INSERT INTO donors('id','name','email','bloodtype','contactnumber') VALUES(NULL,?,?,?,?)
+        INSERT INTO donors('id','name','email','bloodtype','contactnumber','residence')
+        VALUES(NULL,?,?,?,?,?)
     """
-    conn.execute(query,(data["name"],data["email"],data["bloodtype"],data["contactnumber"]))
+    conn.execute(
+        query,
+        (
+            data["name"],
+            data["email"],
+            data["bloodtype"],
+            data["contactnumber"],
+            data.get("residence"),
+        ),
+    )
     conn.commit()
     conn.close()
 

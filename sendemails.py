@@ -11,6 +11,8 @@ SMTP_PORT = 587
 EMAIL_ADDRESS = os.getenv("GMAIL")
 EMAIL_PASSWORD = os.getenv("GOOGLE_APP_PASSWORD")
 def initializeServer():
+    if not EMAIL_ADDRESS or not EMAIL_PASSWORD:
+        raise RuntimeError("GMAIL and GOOGLE_APP_PASSWORD must be configured")
     server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
     server.starttls()
     server.login(EMAIL_ADDRESS, EMAIL_PASSWORD)
@@ -33,18 +35,18 @@ def sendMail():
         return "SED WE FAILED"
 def sendMailLoop(Emails, Subject, Body):
     server = initializeServer()
-    with open("logfile.txt","a") as f:
+    failed_count = 0
+    try:
         for email in Emails:
             msg = EmailMessage()
             msg["From"] = EMAIL_ADDRESS
             msg["Subject"] = Subject
             msg.set_content(Body)
             msg["To"] = email
-            print(email+"------")
-            print(type(email))
             try:
                 server.send_message(msg)
-                f.write(email+"  Success\n")
-            except:
-                f.write(email+"  Failed\n")
-    server.quit()
+            except (OSError, smtplib.SMTPException):
+                failed_count += 1
+    finally:
+        server.quit()
+    return failed_count

@@ -1,14 +1,17 @@
 <html>
   <head>
-  <title>FSU Blood Request</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="{{url_for('static',filename ='receiver.css')}}">
+  <meta name="theme-color" content="#A31E22">
+  <title>FSU Blood Request</title>
   </head>
 <body>
 
 <div class="page">
   <!-- Logo -->
   <div class="brand">
-    <img height= 100px src="{{url_for('static',filename ='circfsulogo.png')}}">
+    <img height="100" src="{{url_for('static',filename ='circfsulogo.png')}}" alt="Free Students' Union, Pulchowk Campus logo">
     <div class="brand-name">Pulchowk Campus</div>
   </div>
 
@@ -20,7 +23,7 @@
   </div>
 
   <!-- Form -->
-  <form id="requestForm" action="{{url_for('handle_request_login')}}" method='POST'novalidate>
+  <form id="requestForm" action="{{url_for('handle_request_login')}}" method="POST" novalidate>
 
     <div class="field">
       <label for="patientName">Name of the patient<span class="star">*</span></label>
@@ -40,15 +43,15 @@
         <option value="AB+">AB+</option>
         <option value="AB-">AB-</option>
       </select>
-      <div class="chips" id="chips">
-        <span class="chip" data-type="A+">A+</span>
-        <span class="chip" data-type="A-">A-</span>
-        <span class="chip" data-type="B+">B+</span>
-        <span class="chip" data-type="B-">B-</span>
-        <span class="chip" data-type="O+">O+</span>
-        <span class="chip" data-type="O-">O-</span>
-        <span class="chip" data-type="AB+">AB+</span>
-        <span class="chip" data-type="AB-">AB-</span>
+      <div class="chips" id="chips" aria-label="Choose the required blood group">
+        <button class="chip" type="button" data-type="A+" aria-pressed="false">A+</button>
+        <button class="chip" type="button" data-type="A-" aria-pressed="false">A-</button>
+        <button class="chip" type="button" data-type="B+" aria-pressed="false">B+</button>
+        <button class="chip" type="button" data-type="B-" aria-pressed="false">B-</button>
+        <button class="chip" type="button" data-type="O+" aria-pressed="false">O+</button>
+        <button class="chip" type="button" data-type="O-" aria-pressed="false">O-</button>
+        <button class="chip" type="button" data-type="AB+" aria-pressed="false">AB+</button>
+        <button class="chip" type="button" data-type="AB-" aria-pressed="false">AB-</button>
       </div>
     </div>
 
@@ -63,13 +66,13 @@
     </div>
 
     <div class="field">
-      <label for="email">Additional info<span class="star">*</span></label>
-      <input type="text" id="email" name="message" placeholder="write extra info here" required />
+      <label for="message">Additional information<span class="star">*</span></label>
+      <input type="text" id="message" name="message" placeholder="Units needed, deadline, or other important details" required />
     </div>
     
     <div class="field">
       <label for="urgency">Urgent?<span class="star">*</span></label>
-        <select id="bloodGroup" name="urgency" required>
+        <select id="urgency" name="urgency" required>
           <option value="" disabled selected>Is it urgent?</option>
           <option value="yes">yes</option>
           <option value="no">no</option>
@@ -86,6 +89,15 @@
 
   </form>
 
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="status-banner show {{ messages[0][0] }}" role="status" aria-live="polite">
+        {% for category, message in messages %}{{ message }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <a class="secondary-action" href="{{ url_for('get_home') }}">Become a blood donor</a>
   <footer>FSU Blood Request &middot; Your information is only used to connect you with a matching donor.</footer>
 
 </div>
@@ -109,7 +121,9 @@
 
   function updateChips(){
     chips.forEach(chip => {
-      chip.classList.toggle('active', chip.dataset.type === bloodGroupSelect.value);
+      const selected = chip.dataset.type === bloodGroupSelect.value;
+      chip.classList.toggle('active', selected);
+      chip.setAttribute('aria-pressed', selected);
     });
   }
 
